@@ -1,0 +1,56 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Windows release version (major.minor.patch)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Test and package Goodtime Desktop
+        id: build
+        shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version || '1.0.0' }}
+        run: |
+          $version = $env:REQUESTED_VERSION
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          $releaseDir = .\scripts\build-windows-release.ps1 -Version $version
+          "release_dir=$releaseDir" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Upload verified distribution files
+        uses: actions/upload-artifact@v7
+        with:
+          name: Goodtime-Windows-x64-${{ steps.build.outputs.version }}
+          path: |
+            ${{ steps.build.outputs.release_dir }}/Goodtime-Windows-x64.zip
+            ${{ steps.build.outputs.release_dir }}/Goodtime-Setup-x64.exe
+            ${{ steps.build.outputs.release_dir }}/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0

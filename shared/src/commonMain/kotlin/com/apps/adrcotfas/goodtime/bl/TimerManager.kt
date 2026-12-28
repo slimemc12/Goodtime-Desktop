@@ -67,6 +67,24 @@ class TimerManager(
 
     val timerData: StateFlow<DomainTimerData> = _timerData
 
+    /** Persists an independent stopwatch run through the same history pipeline as timer sessions. */
+    fun saveStandaloneStopwatchSession(elapsedMillis: Long, labelName: String) {
+        val durationMinutes =
+            (elapsedMillis.coerceAtLeast(0) + FinishedSessionFactory.WIGGLE_ROOM_MILLIS)
+                .milliseconds
+                .inWholeMinutes
+        if (durationMinutes < 1) return
+        finishedSessionsHandler.saveSession(
+            Session.create(
+                timestamp = timeProvider.now(),
+                duration = durationMinutes,
+                interruptions = 0,
+                label = labelName,
+                isWork = true,
+            ),
+        )
+    }
+
     init {
         setup()
     }

@@ -26,8 +26,10 @@ Click the timer to start, pause or resume. The bottom-left controls include
 the app menu, the compact timer toggle and the timer/stopwatch mode switch.
 
 Switching between countdown and stopwatch stops the previous activity.
-A standalone stopwatch measures elapsed time without adding a session
-to Statistics. To use the focus-to-break ratio and track focus/break
+A standalone stopwatch records completed focus time in Statistics when
+you reset it or switch away from stopwatch mode. Pauses do not count as
+focus time; sessions use the same whole-minute rounding as countdowns.
+To use the focus-to-break ratio and track focus/break
 sessions in count-up mode, select a stopwatch profile in **Settings >
 Timer profile** and enable its break budget. A break requires at least
 one minute of credit.

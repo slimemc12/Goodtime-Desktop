@@ -55,7 +55,14 @@ internal class TimerControls(
 ) {
     val data get() = timer.timerData
     private val current get() = data.value
-    val stopwatch = Stopwatch(clock)
+    private var stopwatchLabelName = current.getLabelName()
+    val stopwatch = Stopwatch(
+        clock = clock,
+        onStarted = { stopwatchLabelName = current.getLabelName() },
+        onReset = { elapsedMillis ->
+            timer.saveStandaloneStopwatchSession(elapsedMillis, stopwatchLabelName)
+        },
+    )
     private var mode by mutableStateOf(TimerMode.COUNTDOWN)
     val stopwatchEnabled get() = mode != TimerMode.COUNTDOWN
     val usesBreakBudget get() = mode == TimerMode.BREAK_BUDGET

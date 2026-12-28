@@ -44,4 +44,22 @@ class StopwatchTest {
         assertEquals(TimerState.RESET, stopwatch.timerState.value)
         assertEquals(0L, stopwatch.elapsedMillis())
     }
+
+    @Test
+    fun resetReportsOnlyActiveElapsedTimeOnce() {
+        val clock = FakeTimeProvider()
+        val savedDurations = mutableListOf<Long>()
+        val stopwatch = Stopwatch(clock, onReset = savedDurations::add)
+
+        stopwatch.toggle()
+        clock.elapsedRealtime = 70_000
+        stopwatch.toggle() // pause
+        clock.elapsedRealtime = 500_000 // paused time must not count
+        stopwatch.toggle() // resume
+        clock.elapsedRealtime = 1_100_000
+        stopwatch.reset()
+        stopwatch.reset()
+
+        assertEquals(listOf(670_000L), savedDurations)
+    }
 }

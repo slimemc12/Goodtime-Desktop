@@ -21,7 +21,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** An elapsed-time measurement independent of focus sessions and break budgets. */
-class Stopwatch(private val clock: TimeProvider) {
+class Stopwatch(
+    private val clock: TimeProvider,
+    private val onStarted: () -> Unit = {},
+    private val onReset: (elapsedMillis: Long) -> Unit = {},
+) {
     private val state = MutableStateFlow(TimerState.RESET)
     val timerState = state.asStateFlow()
 
@@ -39,12 +43,16 @@ class Stopwatch(private val clock: TimeProvider) {
             accumulated = elapsedMillis()
             state.value = TimerState.PAUSED
         } else {
+            if (state.value == TimerState.RESET) onStarted()
             startedAt = clock.elapsedRealtime()
             state.value = TimerState.RUNNING
         }
     }
 
     fun reset() {
+        if (state.value != TimerState.RESET) {
+            onReset(elapsedMillis())
+        }
         accumulated = 0L
         state.value = TimerState.RESET
     }

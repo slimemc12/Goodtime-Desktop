@@ -138,6 +138,25 @@ class TimerManagerTest {
     }
 
     @Test
+    fun `standalone stopwatch saves whole focus minutes with its captured label`() = runTest(testDispatcher) {
+        timeProvider.wallClock = 2_000_000L
+        timerManager.saveStandaloneStopwatchSession(25.minutes.inWholeMilliseconds, customLabel.name)
+
+        val saved = localDataRepo.selectAllSessions().first().single()
+        assertEquals(customLabel.name, saved.label)
+        assertEquals(25L, saved.duration)
+        assertEquals(0L, saved.interruptions)
+        assertTrue(saved.isWork)
+        assertEquals(2_000_000L, saved.timestamp)
+    }
+
+    @Test
+    fun `standalone stopwatch shorter than a minute is not recorded`() = runTest(testDispatcher) {
+        timerManager.saveStandaloneStopwatchSession(40.seconds.inWholeMilliseconds, customLabel.name)
+        assertTrue(localDataRepo.selectAllSessions().first().isEmpty())
+    }
+
+    @Test
     fun `Init persistent data only once`() = runTest {
         val customLongBreakData = LongBreakData(10, 42)
         settingsRepo.update { it.copy(longBreakData = customLongBreakData) }

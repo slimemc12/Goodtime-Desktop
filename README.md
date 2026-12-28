@@ -22,7 +22,7 @@ for the Windows installer, ZIP and release notes.
 ## Features
 
 - Pomodoro countdowns with customizable work, break and long-break profiles
-- Stopwatch mode, with an optional focus-to-break time budget
+- Stopwatch mode with focus time recorded in statistics, and an optional focus-to-break time budget
 - Labels, session history, calendar heatmaps and productivity statistics
 - Windows notification-area controls and an always-on-top compact timer
 - Fullscreen and immersive modes
@@ -76,7 +76,7 @@ Install a JDK 21 and use PowerShell from the repository root with
 To build and test both Windows distribution files:
 
 ```powershell
-.\scripts\build-windows-release.ps1 -Version 1.0.0
+.\scripts\build-windows-release.ps1 -Version 1.0.1
 ```
 
 The script builds the app image, verifies the bundled runtime and installer,
